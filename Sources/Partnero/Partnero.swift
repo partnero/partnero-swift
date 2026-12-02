@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Only the program's Program ID is used. Never put your Partnero API key in an app.
 public enum Partnero {
-    public static let version = "0.1.0"
+    public static let version = "0.2.0"
 
     private static let shared = SharedClient()
 
@@ -20,10 +20,17 @@ public enum Partnero {
         baseURL: URL? = nil,
         referralParameter: String = "aff"
     ) {
+        configure(programId: programId, baseURL: baseURL, referralParameter: referralParameter, wrapper: nil)
+    }
+
+    /// For the React Native and Flutter wrappers, which compile these sources into their own module.
+    /// `wrapper` names the wrapper and its version in the User-Agent, such as `partnero-flutter/0.1.0`.
+    static func configure(programId: String, baseURL: URL?, referralParameter: String, wrapper: String?) {
         shared.set(Client(configuration: Configuration(
             programId: programId,
             baseURL: baseURL ?? Configuration.defaultBaseURL,
-            referralParameter: referralParameter
+            referralParameter: referralParameter,
+            wrapper: wrapper
         )))
     }
 
@@ -81,7 +88,8 @@ public enum Partnero {
         return code.isEmpty ? [:] : ["partnero_code": code]
     }
 
-    private static func client() throws -> Client {
+    /// Internal so the wrappers can report `notConfigured` for a link they can't parse into a `URL`.
+    static func client() throws -> Client {
         guard let client = shared.get() else {
             throw PartneroError.notConfigured
         }

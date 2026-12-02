@@ -23,7 +23,7 @@ https://github.com/partnero/partnero-swift
 Or add it to `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/partnero/partnero-swift", from: "0.1.0")
+.package(url: "https://github.com/partnero/partnero-swift", from: "0.2.0")
 ```
 
 ## Configure
@@ -38,7 +38,7 @@ Partnero.configure(programId: "YOUR_PROGRAM_ID")
 
 The first call records the date the app was first opened on this device. If the program has a claim window, Partnero rejects claims made more than that many days after it.
 
-Affiliate referral links use `?aff=` by default. If yours use another parameter, such as `?ref=SAM20`, pass it as `referralParameter: "ref"`. Pass `baseURL` only to point at a staging server.
+Affiliate referral links use `?aff=` by default. If yours use another parameter, such as `?ref=DANIEL20`, pass it as `referralParameter: "ref"`. Pass `baseURL` only to point at a staging server.
 
 ## Claim a code
 
@@ -46,7 +46,7 @@ Pass the code the user entered, and the ID your purchases are reported under:
 
 ```swift
 do {
-    let result = try await Partnero.claim(code: "SAM20", appUserId: user.id)
+    let result = try await Partnero.claim(code: "DANIEL20", appUserId: user.id)
 
     switch result.status {
     case .claimed: break        // attributed to the code's partner
@@ -66,7 +66,7 @@ The app user ID must be an email address, or letters, numbers, `-`, `_` and `.`.
 If a code is used as both a partner's link key and a promotion code, say which one the user entered:
 
 ```swift
-try await Partnero.claim(code: "SAM20", appUserId: user.id, codeType: .promotionCode)
+try await Partnero.claim(code: "DANIEL20", appUserId: user.id, codeType: .promotionCode)
 ```
 
 Without it, a code that matches two different partners fails with `codeConflict`.
@@ -83,7 +83,7 @@ When the app opens from a referral link, such as a universal link or a custom UR
 }
 ```
 
-The code is read from the link's query string: `partnero_code` from a Partnero app link, otherwise your referral parameter, such as `https://example.com/?aff=SAM20`. `claim(url:)` returns `nil` without calling Partnero when the link has neither a code nor a click ID.
+The code is read from the link's query string: `partnero_code` from a Partnero app link, otherwise your referral parameter, such as `https://example.com/?aff=DANIEL20`. `claim(url:)` returns `nil` without calling Partnero when the link has neither a code nor a click ID.
 
 If the user isn't signed in yet, store the code and click ID, and claim them after sign-in:
 
@@ -101,7 +101,7 @@ if let code {
 
 ## App links
 
-Each partner gets an app link in their Partnero portal, such as `https://app.partnero.com/a/YOUR_PROGRAM_ID/SAM20`, or `https://go.yourbrand.com/a/SAM20` on your own tracking domain. Opening it counts a click for the partner, then opens your app.
+Each partner gets an app link in their Partnero portal, such as `https://app.partnero.com/a/YOUR_PROGRAM_ID/DANIEL20`, or `https://go.yourbrand.com/a/DANIEL20` on your own tracking domain. Opening it counts a click for the partner, then opens your app.
 
 In the **Tracking for mobile apps** section, turn on **Enable app links** and set **Deep link** to a link your app handles, with `{code}` and `{click_id}` where Partnero should put them:
 
@@ -118,7 +118,7 @@ In Partnero, connect RevenueCat under **Payment processors** on your program's *
 Also store the code as a subscriber attribute. If a claim never reaches Partnero, for example because the device was offline, the first purchase still finds the partner. This also needs **Enable mobile app claims** turned on.
 
 ```swift
-Purchases.shared.attribution.setAttributes(Partnero.revenueCatAttributes(code: "SAM20"))
+Purchases.shared.attribution.setAttributes(Partnero.revenueCatAttributes(code: "DANIEL20"))
 ```
 
 ## Errors
