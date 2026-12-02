@@ -48,6 +48,21 @@ public enum PartneroError: Error, Sendable, Equatable {
             default: return nil
             }
         }
+
+        /// Matches the Android SDK's wording, so wrappers show the same message on both platforms.
+        var label: String {
+            switch self {
+            case .programId: return "Program ID"
+            case .referralParameter: return "referral parameter"
+            case .code: return "referral code"
+            case .clickId: return "click ID"
+            case .appUserId: return "app user ID"
+            case .codeType: return "code type"
+            case .firstSeenAt: return "first launch date"
+            case .platform: return "platform"
+            case .request: return "request"
+            }
+        }
     }
 
     /// `Partnero.configure` has not been called.
@@ -69,9 +84,9 @@ extension PartneroError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .notConfigured:
-            return "Partnero.configure(programId:) must be called before claiming a code."
+            return "Partnero.configure must be called before claiming a code."
         case .invalidInput(let field):
-            return "The \(field.rawValue) is blank or not valid."
+            return "The \(field.label) is blank or not valid."
         case .codeNotFound:
             return "The referral code was not found."
         case .codeConflict(let message):

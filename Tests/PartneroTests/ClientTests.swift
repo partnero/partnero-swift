@@ -5,7 +5,7 @@ import Testing
     @Test func postsTheClaimToTheProgramsEndpoint() async throws {
         let transport = StubTransport()
 
-        let result = try await Client.stub(transport: transport).claim(code: " SAM20 ", appUserId: " user_8f2k ", codeType: .auto)
+        let result = try await Client.stub(transport: transport).claim(code: " DANIEL20 ", appUserId: " user_8f2k ", codeType: .auto)
 
         #expect(result == ClaimResult(status: .claimed, appUserId: "user_8f2k"))
 
@@ -17,7 +17,7 @@ import Testing
         #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
         #expect(transport.lastBody == [
             "app_user_id": "user_8f2k",
-            "code": "SAM20",
+            "code": "DANIEL20",
             "code_type": "auto",
             "platform": "ios",
             "first_seen_at": "2026-11-17T07:20:00.000Z",
@@ -27,7 +27,7 @@ import Testing
     @Test func sendsTheCodeType() async throws {
         let transport = StubTransport()
 
-        try await Client.stub(transport: transport).claim(code: "SAM20", appUserId: "user_8f2k", codeType: .promotionCode)
+        try await Client.stub(transport: transport).claim(code: "DANIEL20", appUserId: "user_8f2k", codeType: .promotionCode)
 
         #expect(transport.lastBody?["code_type"] == "promotion_code")
     }
@@ -35,9 +35,9 @@ import Testing
     @Test func sendsTheClickIdWithTheCode() async throws {
         let transport = StubTransport()
 
-        try await Client.stub(transport: transport).claim(code: "SAM20", clickId: " a1B2c3 ", appUserId: "user_8f2k", codeType: .auto)
+        try await Client.stub(transport: transport).claim(code: "DANIEL20", clickId: " a1B2c3 ", appUserId: "user_8f2k", codeType: .auto)
 
-        #expect(transport.lastBody?["code"] == "SAM20")
+        #expect(transport.lastBody?["code"] == "DANIEL20")
         #expect(transport.lastBody?["click_id"] == "a1B2c3")
     }
 
@@ -54,6 +54,28 @@ import Testing
         ])
     }
 
+    @Test func namesTheWrapperInTheUserAgent() async throws {
+        let transport = StubTransport()
+
+        try await Client.stub(transport: transport, wrapper: "partnero-flutter/0.1.0")
+            .claim(code: "DANIEL20", appUserId: "user_8f2k", codeType: .auto)
+
+        #expect(
+            transport.requests.last?.value(forHTTPHeaderField: "User-Agent")
+                == "partnero-swift/\(Partnero.version) partnero-flutter/0.1.0"
+        )
+    }
+
+    @Test(arguments: ["", "  "])
+    func reportsABlankClickIdAsTheClickId(clickId: String) async {
+        let transport = StubTransport()
+
+        await #expect(throws: PartneroError.invalidInput(field: .clickId)) {
+            try await Client.stub(transport: transport).claim(code: nil, clickId: clickId, appUserId: "user_8f2k", codeType: .auto)
+        }
+        #expect(transport.requestCount == 0)
+    }
+
     @Test(arguments: ["a1-b2", "a1 b2", String(repeating: "a", count: 33)])
     func rejectsAnInvalidClickIdWithoutARequest(clickId: String) async {
         let transport = StubTransport()
@@ -68,7 +90,7 @@ import Testing
         let transport = StubTransport()
         let client = Client.stub(transport: transport, baseURL: link("https://staging.example.com/"))
 
-        try await client.claim(code: "SAM20", appUserId: "user_8f2k", codeType: .auto)
+        try await client.claim(code: "DANIEL20", appUserId: "user_8f2k", codeType: .auto)
 
         #expect(transport.requests.last?.url?.absoluteString == "https://staging.example.com/api/pub/v1/mobile/YB9YT4ER/claims")
     }
@@ -76,7 +98,7 @@ import Testing
     @Test func acceptsAnEmailAsTheAppUserId() async throws {
         let transport = StubTransport()
 
-        try await Client.stub(transport: transport).claim(code: "SAM20", appUserId: "jane@example.com", codeType: .auto)
+        try await Client.stub(transport: transport).claim(code: "DANIEL20", appUserId: "jane@example.com", codeType: .auto)
 
         #expect(transport.lastBody?["app_user_id"] == "jane@example.com")
     }
@@ -84,12 +106,12 @@ import Testing
     @Test(arguments: [
         ("", "user_8f2k", PartneroError.Field.code),
         ("   ", "user_8f2k", PartneroError.Field.code),
-        ("SAM 20", "user_8f2k", PartneroError.Field.code),
+        ("DANIEL 20", "user_8f2k", PartneroError.Field.code),
         (String(repeating: "A", count: 101), "user_8f2k", PartneroError.Field.code),
-        ("SAM20", "", PartneroError.Field.appUserId),
-        ("SAM20", "$RCAnonymousID:8c1f2b", PartneroError.Field.appUserId),
-        ("SAM20", "user name", PartneroError.Field.appUserId),
-        ("SAM20", String(repeating: "a", count: 256), PartneroError.Field.appUserId),
+        ("DANIEL20", "", PartneroError.Field.appUserId),
+        ("DANIEL20", "$RCAnonymousID:8c1f2b", PartneroError.Field.appUserId),
+        ("DANIEL20", "user name", PartneroError.Field.appUserId),
+        ("DANIEL20", String(repeating: "a", count: 256), PartneroError.Field.appUserId),
     ])
     func rejectsInvalidInputWithoutARequest(code: String, appUserId: String, field: PartneroError.Field) async {
         let transport = StubTransport()
@@ -104,7 +126,7 @@ import Testing
         let transport = StubTransport()
 
         await #expect(throws: PartneroError.invalidInput(field: .programId)) {
-            try await Client.stub(transport: transport, programId: "  ").claim(code: "SAM20", appUserId: "user_8f2k", codeType: .auto)
+            try await Client.stub(transport: transport, programId: "  ").claim(code: "DANIEL20", appUserId: "user_8f2k", codeType: .auto)
         }
         #expect(transport.requestCount == 0)
     }
@@ -113,7 +135,7 @@ import Testing
 @Suite struct ClaimResponseTests {
     @Test func reportsAnAlreadyClaimedUser() async throws {
         let result = try await Client.stub(transport: StubTransport(body: StubTransport.alreadyClaimed))
-            .claim(code: "SAM20", appUserId: "user_8f2k", codeType: .auto)
+            .claim(code: "DANIEL20", appUserId: "user_8f2k", codeType: .auto)
 
         #expect(result.status == .alreadyClaimed)
     }
@@ -132,14 +154,14 @@ import Testing
     func mapsErrorResponses(status: Int, body: String, error: PartneroError) async {
         await #expect(throws: error) {
             try await Client.stub(transport: StubTransport(status: status, body: body))
-                .claim(code: "SAM20", appUserId: "user_8f2k", codeType: .auto)
+                .claim(code: "DANIEL20", appUserId: "user_8f2k", codeType: .auto)
         }
     }
 
     @Test func reportsTransportFailuresAsNetworkErrors() async {
         await #expect {
             try await Client.stub(transport: StubTransport(error: offline))
-                .claim(code: "SAM20", appUserId: "user_8f2k", codeType: .auto)
+                .claim(code: "DANIEL20", appUserId: "user_8f2k", codeType: .auto)
         } throws: { error in
             if case .network = error as? PartneroError { return true }
             return false
@@ -149,7 +171,7 @@ import Testing
     @Test func reportsCancellationAsCancellation() async {
         await #expect(throws: CancellationError.self) {
             try await Client.stub(transport: StubTransport(error: cancelled))
-                .claim(code: "SAM20", appUserId: "user_8f2k", codeType: .auto)
+                .claim(code: "DANIEL20", appUserId: "user_8f2k", codeType: .auto)
         }
     }
 }
@@ -167,15 +189,15 @@ import Testing
 
 @Suite struct DeepLinkTests {
     @Test(arguments: [
-        ("https://example.com/?ref=SAM20", "SAM20"),
-        ("https://example.com/pricing?utm_source=x&REF=SAM20", "SAM20"),
-        ("myapp://claim?ref=%20SAM20%20", "SAM20"),
+        ("https://example.com/?ref=DANIEL20", "DANIEL20"),
+        ("https://example.com/pricing?utm_source=x&REF=DANIEL20", "DANIEL20"),
+        ("myapp://claim?ref=%20DANIEL20%20", "DANIEL20"),
     ])
     func readsTheCode(string: String, code: String) throws {
         #expect(try Client.stub().code(from: link(string)) == code)
     }
 
-    @Test(arguments: ["https://example.com/", "https://example.com/?ref=", "https://example.com/?aff=SAM20"])
+    @Test(arguments: ["https://example.com/", "https://example.com/?ref=", "https://example.com/?aff=DANIEL20"])
     func returnsNilWithoutACode(string: String) throws {
         #expect(try Client.stub().code(from: link(string)) == nil)
     }
@@ -183,22 +205,22 @@ import Testing
     @Test func usesTheProgramsReferralParameter() throws {
         let client = Client.stub(referralParameter: "aff")
 
-        #expect(try client.code(from: link("https://example.com/?aff=SAM20&ref=OTHER")) == "SAM20")
+        #expect(try client.code(from: link("https://example.com/?aff=DANIEL20&ref=OTHER")) == "DANIEL20")
     }
 
     @Test func claimsTheCodeInALink() async throws {
         let transport = StubTransport()
 
-        let result = try await Client.stub(transport: transport).claim(url: link("https://example.com/?ref=SAM20"), appUserId: "user_8f2k")
+        let result = try await Client.stub(transport: transport).claim(url: link("https://example.com/?ref=DANIEL20"), appUserId: "user_8f2k")
 
         #expect(result?.status == .claimed)
-        #expect(transport.lastBody?["code"] == "SAM20")
+        #expect(transport.lastBody?["code"] == "DANIEL20")
     }
 
     @Test func readsAPartneroAppLink() throws {
-        let url = link("myapp://claim?partnero_code=SAM20&partnero_click=a1B2c3&ref=OTHER")
+        let url = link("myapp://claim?partnero_code=DANIEL20&partnero_click=a1B2c3&ref=OTHER")
 
-        #expect(try Client.stub().code(from: url) == "SAM20")
+        #expect(try Client.stub().code(from: url) == "DANIEL20")
         #expect(Client.stub().clickId(from: url) == "a1B2c3")
     }
 
@@ -206,9 +228,9 @@ import Testing
         let transport = StubTransport()
 
         try await Client.stub(transport: transport)
-            .claim(url: link("myapp://claim?partnero_code=SAM20&partnero_click=a1B2c3"), appUserId: "user_8f2k")
+            .claim(url: link("myapp://claim?partnero_code=DANIEL20&partnero_click=a1B2c3"), appUserId: "user_8f2k")
 
-        #expect(transport.lastBody?["code"] == "SAM20")
+        #expect(transport.lastBody?["code"] == "DANIEL20")
         #expect(transport.lastBody?["click_id"] == "a1B2c3")
     }
 
@@ -225,9 +247,9 @@ import Testing
         let transport = StubTransport()
 
         try await Client.stub(transport: transport)
-            .claim(url: link("https://example.com/?ref=SAM20&partnero_click=not-valid"), appUserId: "user_8f2k")
+            .claim(url: link("https://example.com/?ref=DANIEL20&partnero_click=not-valid"), appUserId: "user_8f2k")
 
-        #expect(transport.lastBody?["code"] == "SAM20")
+        #expect(transport.lastBody?["code"] == "DANIEL20")
         #expect(transport.lastBody?["click_id"] == nil)
     }
 
@@ -246,8 +268,14 @@ import Testing
 }
 
 @Suite struct PublicAPITests {
+    @Test func wordsErrorsLikeTheAndroidSDK() {
+        #expect(PartneroError.notConfigured.localizedDescription == "Partnero.configure must be called before claiming a code.")
+        #expect(PartneroError.invalidInput(field: .appUserId).localizedDescription == "The app user ID is blank or not valid.")
+        #expect(PartneroError.invalidInput(field: .code).localizedDescription == "The referral code is blank or not valid.")
+    }
+
     @Test func buildsRevenueCatAttributes() {
-        #expect(Partnero.revenueCatAttributes(code: " SAM20 ") == ["partnero_code": "SAM20"])
+        #expect(Partnero.revenueCatAttributes(code: " DANIEL20 ") == ["partnero_code": "DANIEL20"])
         #expect(Partnero.revenueCatAttributes(code: "  ").isEmpty)
     }
 }

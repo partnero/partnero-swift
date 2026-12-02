@@ -98,10 +98,16 @@ extension Client {
         clock: FixedClock = FixedClock(date: Date(timeIntervalSince1970: 1_794_900_000)),
         programId: String = "YB9YT4ER",
         baseURL: URL = Configuration.defaultBaseURL,
-        referralParameter: String = "ref"
+        referralParameter: String = "ref",
+        wrapper: String? = nil
     ) -> Client {
         Client(
-            configuration: Configuration(programId: programId, baseURL: baseURL, referralParameter: referralParameter),
+            configuration: Configuration(
+                programId: programId,
+                baseURL: baseURL,
+                referralParameter: referralParameter,
+                wrapper: wrapper
+            ),
             transport: transport,
             storage: storage,
             clock: clock,

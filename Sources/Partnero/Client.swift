@@ -87,6 +87,7 @@ struct Client: Sendable {
 
     func makeRequest(code: String?, clickId: String? = nil, appUserId: String, codeType: CodeType) throws -> URLRequest {
         let programId = configuration.programId
+        let missingField: PartneroError.Field = code == nil ? .clickId : .code
         let code = Self.nonEmpty(code)
         let clickId = Self.nonEmpty(clickId)
         let appUserId = appUserId.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -105,7 +106,7 @@ struct Client: Sendable {
             }
         }
         guard code != nil || clickId != nil else {
-            throw PartneroError.invalidInput(field: .code)
+            throw PartneroError.invalidInput(field: missingField)
         }
         guard Self.isValidAppUserId(appUserId) else {
             throw PartneroError.invalidInput(field: .appUserId)
@@ -126,10 +127,16 @@ struct Client: Sendable {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("partnero-swift/\(Partnero.version)", forHTTPHeaderField: "User-Agent")
+        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
 
         return request
+    }
+
+    var userAgent: String {
+        let sdk = "partnero-swift/\(Partnero.version)"
+
+        return configuration.wrapper.map { "\(sdk) \($0)" } ?? sdk
     }
 
     private func endpoint(programId: String) -> URL {
